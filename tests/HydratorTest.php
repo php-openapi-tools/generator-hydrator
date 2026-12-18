@@ -19,6 +19,7 @@ use OpenAPITools\Utils\Namespace_;
 use PhpParser\BuilderFactory;
 use PhpParser\Node;
 use PhpParser\PrettyPrinter\Standard;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\Test;
 use WyriHaximus\TestUtilities\TestCase;
@@ -30,9 +31,23 @@ use function is_subclass_of;
 
 final class HydratorTest extends TestCase
 {
+    /**
+     * Every hydrator in `fixtures/SharedSchema.yaml` uses the same schema, so the first one alone gets a match arm for
+     * it in `Internal\Hydrators`. Both data sets use it, with and without the web hook hydrator.
+     *
+     * @return iterable<string, array{DataSet, bool}>
+     */
+    public static function sharedSchema(): iterable
+    {
+        foreach (['SharedSchemaWithWebHookHydrators' => true, 'SharedSchemaWithoutWebHookHydrators' => false] as $name => $includeWebHookHydrators) {
+            yield $name => [new DataSet($name, __DIR__ . '/fixtures/SharedSchema.yaml'), $includeWebHookHydrators];
+        }
+    }
+
     #[Test]
     #[DataProviderExternal(Provider::class, 'sets')]
-    public function gather(DataSet $dataSet): void
+    #[DataProvider('sharedSchema')]
+    public function gather(DataSet $dataSet, bool $includeWebHookHydrators = true): void
     {
         $representation = $this->loadSpec($dataSet->fileName);
 
@@ -101,7 +116,7 @@ final class HydratorTest extends TestCase
             ]));
         }
 
-        $generatedFiles = new Hydrator($buildFactory, true)->generate($package, $representation->namespace($package->namespace));
+        $generatedFiles = new Hydrator($buildFactory, $includeWebHookHydrators)->generate($package, $representation->namespace($package->namespace));
 
         foreach ($generatedFiles as $generatedFile) {
             if (is_string($generatedFile->contents)) {

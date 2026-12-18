@@ -1,24 +1,21 @@
-generator-hydrator
-==================
+# generator-hydrator
 
-[`FileGenerator`](https://github.com/php-openapi-tools/contract) for [OpenAPI Tools](https://github.com/php-openapi-tools) that emits [EventSauce ObjectHydrator](https://github.com/EventSaucePHP/ObjectHydrator) mappers for generated schema classes. Each path (and optionally each webhook) gets a dedicated hydrator; a central `Internal\Hydrators` facade implements `ObjectMapper` and routes by class name.
+[`FileGenerator`](https://github.com/php-openapi-tools/contract) for [OpenAPI Tools](https://github.com/php-openapi-tools) that emits [EventSauce ObjectHydrator](https://github.com/EventSaucePHP/ObjectHydrator) mappers for generated schema classes. Each path (and optionally each webhook) gets a dedicated hydrator; a central `Internal\Hydrators` façade implements `ObjectMapper` and routes by class name.
 
 ![Continuous Integration](https://github.com/php-openapi-tools/generator-hydrator/workflows/Continuous%20Integration/badge.svg)
 [![Latest Stable Version](https://poser.pugx.org/openapi-tools/generator-hydrator/v/stable.png)](https://packagist.org/packages/openapi-tools/generator-hydrator)
 [![Total Downloads](https://poser.pugx.org/openapi-tools/generator-hydrator/downloads.png)](https://packagist.org/packages/openapi-tools/generator-hydrator/stats)
 [![License](https://poser.pugx.org/openapi-tools/generator-hydrator/license.png)](https://packagist.org/packages/openapi-tools/generator-hydrator)
 
-Installation
-------------
+## Installation
 
 ```
 composer require openapi-tools/generator-hydrator
 ```
 
-Where it fits
--------------
+## Where it fits
 
-This package runs during step 4 of the OpenAPI Tools pipeline — **after** [`generator-schema`](https://github.com/php-openapi-tools/generator-schema) has emitted the schema classes this generator reflects on:
+This package runs during step 4 of the OpenAPI Tools pipeline, **after** [`generator-schema`](https://github.com/php-openapi-tools/generator-schema) has emitted the schema classes this generator reflects on:
 
 ```mermaid
 flowchart LR
@@ -33,17 +30,15 @@ flowchart LR
 
 Register `Hydrator` **after** `Schema`. The generator run loop `include_once`s each written file so later generators can depend on freshly emitted types; this generator uses `ReflectionMethod` on schema constructors when deciding which classes to pass to `ObjectMapperCodeGenerator`.
 
-Components
-----------
+## Components
 
 | Class | Purpose |
 | --- | --- |
-| `Hydrator` | Entry-point `FileGenerator`; emits per-scope hydrators and the central `Internal\Hydrators` facade |
+| `Hydrator` | Entry-point `FileGenerator`; emits per-scope hydrators and the central `Internal\Hydrators` façade |
 
-AST construction delegates to [`generator-utils`](https://github.com/php-openapi-tools/generator-utils) (`ExpressionBuilder`, `MatchBuilder`, `StatementBuilder`). Hydration and serialization logic is produced by EventSauce's `ObjectMapperCodeGenerator`.
+AST construction delegates to [`generator-utils`](https://github.com/php-openapi-tools/generator-utils) (`ExpressionBuilder`, `MatchBuilder`, `StatementBuilder`). EventSauce's [`ObjectMapperCodeGenerator`](https://github.com/EventSaucePHP/ObjectHydrator/blob/main/src/ObjectMapperCodeGenerator.php) produces the hydration and serialization logic.
 
-Usage
------
+## Usage
 
 `Hydrator` takes a shared [`nikic/php-parser`](https://github.com/nikic/PHP-Parser) `BuilderFactory` and a flag controlling webhook hydrators. Attach it to a package's `generators` list **after** `Schema`:
 
@@ -88,36 +83,33 @@ foreach (new Hydrator($builderFactory, true)->generate($package, $namespacedRepr
 }
 ```
 
-Generation order
-----------------
+## Generation order
 
 `Hydrator::generate()` walks hydrators from the namespaced representation:
 
-1. **Path hydrators** — one per entry in `$representation->client->paths`.
-2. **Webhook hydrators** — one per entry in `$representation->webHooks` when `includeWebHookHydrators` is `true`.
+1. **Path hydrators**: one per entry in `$representation->client->paths`.
+2. **Webhook hydrators**: one per entry in `$representation->webHooks` when `includeWebHookHydrators` is `true`.
 
-For each scope it yields a dedicated `ObjectMapper` class, then yields the shared `Internal\Hydrators` facade last.
+For each scope it yields a dedicated `ObjectMapper` class, then yields the shared `Internal\Hydrators` façade last.
 
-Within each per-scope hydrator, only schema classes whose `__construct` has at least one parameter are passed to `ObjectMapperCodeGenerator`. Schemas without constructor parameters are omitted from the generated mapper.
+For each per-scope hydrator, the generator hands `ObjectMapperCodeGenerator` the schema classes whose `__construct` has at least one parameter. Schemas without constructor parameters stay out of the generated mapper.
 
-Output layout
--------------
+## Output layout
 
 Given namespace `ApiClients\Client\Example` and a single root path operation:
 
 | Relative path | Kind |
 | --- | --- |
 | `Internal/Hydrator/Operation/Root.php` | Per-path `ObjectMapper` for schemas used on that path |
-| `Internal/Hydrators.php` | Central facade implementing `ObjectMapper` |
+| `Internal/Hydrators.php` | Central façade implementing `ObjectMapper` |
 
 Webhook scopes use `Internal/Hydrator/WebHook/{Name}.php` instead of `Operation/…`.
 
-Generated code
---------------
+## Generated code
 
 ### Per-scope hydrators
 
-Each hydrator is a class generated by EventSauce's `ObjectMapperCodeGenerator`. It implements `ObjectMapper` with optimized `hydrateObject`, `hydrateObjects`, `serializeObject`, and `serializeObjects` methods — no reflection at runtime. Custom value types (such as `Ramsey\Uuid\UuidInterface`) get dedicated serialize helpers.
+Each hydrator is a class generated by EventSauce's `ObjectMapperCodeGenerator`. It implements `ObjectMapper` with optimized `hydrateObject`, `hydrateObjects`, `serializeObject`, and `serializeObjects` methods, so it needs no reflection at runtime. Custom value types (such as `Ramsey\Uuid\UuidInterface`) get dedicated serialize helpers.
 
 ```php
 namespace ApiClients\Client\Example\Internal\Hydrator\Operation;
@@ -138,9 +130,9 @@ class Root implements ObjectMapper
 }
 ```
 
-### Central facade
+### Central façade
 
-`Internal\Hydrators` implements `ObjectMapper` and delegates to the per-scope hydrators. Schemas shared across paths appear once in the routing `match`, even when multiple hydrators reference them.
+`Internal\Hydrators` implements `ObjectMapper` and delegates to the per-scope hydrators. Schemas shared across paths appear once in the routing `match`, even when more than one hydrator references them.
 
 Lazy getters initialize each per-scope mapper on first use:
 
@@ -173,17 +165,15 @@ final class Hydrators implements \EventSauce\ObjectHydrator\ObjectMapper
 }
 ```
 
-Method names on the facade mirror the hydrator `methodName` from the representation (for example `Operation🌀Root`, `WebHook🪝Ping`).
+Method names on the façade mirror the hydrator `methodName` from the representation (for example `Operation🌀Root`, `WebHook🪝Ping`).
 
-Schema deduplication
---------------------
+## Schema deduplication
 
-When the same schema class is collected by more than one path or webhook hydrator, the central `Internal\Hydrators` match includes it only once. Per-scope hydrators still list every schema they need; deduplication applies only to the facade's class-name routing.
+When more than one path or webhook hydrator collects the same schema class, the central `Internal\Hydrators` match includes it once. Per-scope hydrators still list every schema they need; deduplication affects the façade's class-name routing alone.
 
-Supported patterns
-------------------
+## Supported patterns
 
-Behaviour is locked down through shared fixtures in [`openapi-tools/test-data`](https://github.com/php-openapi-tools/test-data). Each YAML file has a matching assertion class under `tests/DataTests/`.
+Shared fixtures from [`openapi-tools/test-data`](https://github.com/php-openapi-tools/test-data) lock down the generator's behavior. Each YAML file has a matching assertion class under `tests/DataTests/`.
 
 | Fixture | What it exercises |
 | --- | --- |
@@ -196,7 +186,7 @@ Behaviour is locked down through shared fixtures in [`openapi-tools/test-data`](
 | `DoubleUseOfTypes` | OpenAPI 3.1 `type` array combined with `anyOf` on one property |
 | `BasicWebHooks` | Separate hydrators per webhook event |
 | `DiscriminatedWebHooks` | Webhook payload with discriminated request-body variants |
-| `MultiVariantWebHooks` | One webhook mapping to multiple schema variants |
+| `MultiVariantWebHooks` | One webhook mapping to more than one schema variant |
 
 Run the suite:
 
@@ -206,8 +196,7 @@ make unit-testing
 
 For the full fixture roadmap and situation coverage matrix, see [`test-data/src/DataSets/PLAN.md`](https://github.com/php-openapi-tools/test-data/blob/main/src/DataSets/PLAN.md).
 
-Related packages
-----------------
+## Related packages
 
 | Package | Relationship |
 | --- | --- |
@@ -215,22 +204,22 @@ Related packages
 | [`representation`](https://github.com/php-openapi-tools/representation) | Input model (`Namespaced\Hydrator`, path and webhook hydrator metadata) |
 | [`gatherer`](https://github.com/php-openapi-tools/gatherer) | Builds the representation and assigns schemas to path/webhook hydrators |
 | [`generator-schema`](https://github.com/php-openapi-tools/generator-schema) | Must run before this package |
-| [`generator-utils`](https://github.com/php-openapi-tools/generator-utils) | AST builders used for the facade class |
+| [`generator-utils`](https://github.com/php-openapi-tools/generator-utils) | AST builders used for the façade class |
 | [`generator`](https://github.com/php-openapi-tools/generator) | CLI and run loop that orchestrates all generators |
 | [`eventsauce/object-hydrator`](https://github.com/EventSaucePHP/ObjectHydrator) | Runtime `ObjectMapper` interface and code generator |
 
-Contributing
-------------
+## Contributing
 
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
+Please see [`CONTRIBUTING.md`](CONTRIBUTING.md) for details.
 
-License
--------
+## License
 
 The MIT License (MIT)
 
-Copyright (c) 2026 Cees-Jan Kiewiet
+Copyright © 2026 Cees-Jan Kiewiet
 
+<!-- vale proselint.CurlyQuotes = NO -->
+<!-- vale write-good = NO -->
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
@@ -241,6 +230,7 @@ furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
+<!-- vale neighbor.AllCapsProse = NO -->
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -248,3 +238,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+<!-- vale neighbor.AllCapsProse = yes -->
+<!-- vale write-good = yes -->
+<!-- vale proselint.CurlyQuotes = yes -->

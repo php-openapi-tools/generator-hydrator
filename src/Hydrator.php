@@ -56,12 +56,10 @@ final readonly class Hydrator implements FileGenerator
             $hydrators[] = $path->hydrator;
         }
 
-        foreach ($representation->webHooks as $webHookEvent) {
-            if (! $this->includeWebHookHydrators) {
-                continue;
+        if ($this->includeWebHookHydrators) {
+            foreach ($representation->webHooks as $webHookEvent) {
+                $hydrators[] = $webHookEvent->hydrator;
             }
-
-            $hydrators[] = $webHookEvent->hydrator;
         }
 
         $class = $this->builderFactory->class($hydratorClassName->className)->makeFinal()->implement('\\' . ObjectMapper::class);
@@ -69,7 +67,7 @@ final readonly class Hydrator implements FileGenerator
         /**
          * Both of these stay reindexed on purpose. They end up as match arms and
          * as the conditions within them, and the pretty printer walks those by
-         * numeric index — a gap left behind by filtering makes it read past the
+         * numeric index. A gap left behind by filtering makes it read past the
          * end of the array.
          */
         $usefullHydrators = [];
