@@ -1,0 +1,54 @@
+openapi: "3.1.0"
+info:
+  version: 1.0.0
+  title: Shared Schema Test API
+  license:
+    name: MIT
+servers:
+  - url: http://api.example.com/v1/
+paths:
+  /:
+    get:
+      summary: Root
+      operationId: root
+      responses:
+        200:
+          description: The shared schema
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/shared"
+  /again:
+    get:
+      summary: Again
+      operationId: again
+      responses:
+        200:
+          description: The shared schema, again
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/shared"
+webhooks:
+  ping:
+    post:
+      summary: Ping webhook
+      operationId: ping/received
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/shared"
+      responses:
+        200:
+          description: OK
+components:
+  schemas:
+    shared:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
