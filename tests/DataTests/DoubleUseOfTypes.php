@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OpenAPITools\Tests\Generator\Hydrator\DataTests;
 
+use EventSauce\ObjectHydrator\ObjectMapper;
 use OpenAPITools\Utils\File;
 use PHPUnit\Framework\Assert;
 
@@ -20,7 +21,7 @@ final class DoubleUseOfTypes implements GeneratedFilesAssertion
         Assert::assertStringNotContainsString('namespace \\', GeneratedFiles::contents($files, 'Internal\Hydrators'));
         Assert::assertStringContainsString('public function hydrateObject(string $className, array $payload): object', GeneratedFiles::contents($files, 'Internal\Hydrators'));
         Assert::assertStringContainsString('public function getObjectMapperOperation🌀Root(): \ApiClients\Client\GitHub\DoubleUseOfTypes\Internal\Hydrator\Operation\Root', GeneratedFiles::contents($files, 'Internal\Hydrators'));
-        Assert::assertStringContainsString('final class Hydrators implements \EventSauce\ObjectHydrator\ObjectMapper', GeneratedFiles::contents($files, 'Internal\Hydrators'));
+        Assert::assertStringContainsString('final class Hydrators implements \\' . ObjectMapper::class, GeneratedFiles::contents($files, 'Internal\Hydrators'));
 
         Assert::assertStringNotContainsString('namespace \\', GeneratedFiles::contents($files, 'Internal\Hydrator\Operation\Root'));
         Assert::assertStringContainsString('class Root implements ObjectMapper', GeneratedFiles::contents($files, 'Internal\Hydrator\Operation\Root'));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OpenAPITools\Tests\Generator\Hydrator\DataTests;
 
+use EventSauce\ObjectHydrator\ObjectMapper;
 use OpenAPITools\Utils\File;
 use PHPUnit\Framework\Assert;
 
@@ -22,7 +23,7 @@ final class MultiVariantWebHooks implements GeneratedFilesAssertion
         Assert::assertStringContainsString('public function getObjectMapperWebHook🪝Notify(): \ApiClients\Client\GitHub\MultiVariantWebHooks\Internal\Hydrator\WebHook\Notify', GeneratedFiles::contents($files, 'Internal\Hydrators'));
         Assert::assertStringContainsString('\ApiClients\Client\GitHub\MultiVariantWebHooks\Schema\Alpha', GeneratedFiles::contents($files, 'Internal\Hydrators'));
         Assert::assertStringContainsString('\ApiClients\Client\GitHub\MultiVariantWebHooks\Schema\Beta', GeneratedFiles::contents($files, 'Internal\Hydrators'));
-        Assert::assertStringContainsString('final class Hydrators implements \EventSauce\ObjectHydrator\ObjectMapper', GeneratedFiles::contents($files, 'Internal\Hydrators'));
+        Assert::assertStringContainsString('final class Hydrators implements \\' . ObjectMapper::class, GeneratedFiles::contents($files, 'Internal\Hydrators'));
 
         Assert::assertStringNotContainsString('namespace \\', GeneratedFiles::contents($files, 'Internal\Hydrator\WebHook\Notify'));
         Assert::assertStringContainsString('class Notify implements ObjectMapper', GeneratedFiles::contents($files, 'Internal\Hydrator\WebHook\Notify'));
