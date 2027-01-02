@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OpenAPITools\Tests\Generator\Hydrator\DataTests;
 
+use EventSauce\ObjectHydrator\IterableList;
+use EventSauce\ObjectHydrator\ObjectMapper;
 use OpenAPITools\Utils\File;
 use PHPUnit\Framework\Assert;
 
@@ -19,11 +21,11 @@ final class Basic implements GeneratedFilesAssertion
 
         Assert::assertStringNotContainsString('namespace \\', GeneratedFiles::contents($files, 'Internal\Hydrators'));
         Assert::assertStringContainsString('public function hydrateObject(string $className, array $payload): object', GeneratedFiles::contents($files, 'Internal\Hydrators'));
-        Assert::assertStringContainsString('public function hydrateObjects(string $className, iterable $payloads): \EventSauce\ObjectHydrator\IterableList', GeneratedFiles::contents($files, 'Internal\Hydrators'));
+        Assert::assertStringContainsString('public function hydrateObjects(string $className, iterable $payloads): \\' . IterableList::class, GeneratedFiles::contents($files, 'Internal\Hydrators'));
         Assert::assertStringContainsString('public function serializeObject(object $object): mixed', GeneratedFiles::contents($files, 'Internal\Hydrators'));
-        Assert::assertStringContainsString('public function serializeObjects(iterable $payloads): \EventSauce\ObjectHydrator\IterableList', GeneratedFiles::contents($files, 'Internal\Hydrators'));
+        Assert::assertStringContainsString('public function serializeObjects(iterable $payloads): \\' . IterableList::class, GeneratedFiles::contents($files, 'Internal\Hydrators'));
         Assert::assertStringContainsString('public function getObjectMapperOperation🌀Root(): \ApiClients\Client\GitHub\Basic\Internal\Hydrator\Operation\Root', GeneratedFiles::contents($files, 'Internal\Hydrators'));
-        Assert::assertStringContainsString('final class Hydrators implements \EventSauce\ObjectHydrator\ObjectMapper', GeneratedFiles::contents($files, 'Internal\Hydrators'));
+        Assert::assertStringContainsString('final class Hydrators implements \\' . ObjectMapper::class, GeneratedFiles::contents($files, 'Internal\Hydrators'));
 
         Assert::assertStringNotContainsString('namespace \\', GeneratedFiles::contents($files, 'Internal\Hydrator\Operation\Root'));
         Assert::assertStringContainsString('public function hydrateObject(string $className, array $payload): object', GeneratedFiles::contents($files, 'Internal\Hydrator\Operation\Root'));
